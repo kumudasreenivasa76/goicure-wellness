@@ -38,6 +38,7 @@ import Wishlist from "./pages/Wishlist";
 import PartnerBrochure from "./pages/PartnerBrochure";
 import PartnerPackages from "./pages/partner/PartnerPackages";
 import PartnerCheckIn from "./pages/partner/PartnerCheckIn";
+import PartnerRooms from "./pages/partner/PartnerRooms";
 import PartnerRewards from "./pages/partner/PartnerRewards";
 import Destinations from "./pages/Destinations";
 import Terms from "./pages/Terms";
@@ -144,6 +145,7 @@ const App = () => (
           <Route path="/partner/rewards" element={<PartnerRewards />} />
           <Route path="/partner/packages" element={<PartnerPackages />} />
           <Route path="/partner/check-in" element={<PartnerCheckIn />} />
+          <Route path="/partner/rooms" element={<PartnerRooms />} />
           <Route path="/partner/messages" element={<PartnerMessages />} />
           <Route path="/partner/settings" element={<PartnerSettings />} />
           <Route path="/partner/help" element={<PartnerHelp />} />

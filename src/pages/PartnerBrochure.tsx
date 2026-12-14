@@ -15,13 +15,13 @@ const H2 = "mt-2 font-outfit text-[26px] font-semibold leading-tight text-[#0F2F
 
 const FEATURES = [
   { title: "Your listing", items: ["A full page for each retreat with photos, dates, rooms and schedule", "A map and area guide for your location", "Reviews from guests who have stayed"] },
-  { title: "Bookings and payments", items: ["Bookings, calendar and guest details in one dashboard", "Deposits and payments handled for you", "Revenue reports you can download"] },
+  { title: "Bookings and payments", items: ["Bookings, calendar and guest details in one dashboard", "Deposits and payments handled for you", "Room management, room assignment and availability"] },
   { title: "Packages and add-ons", items: ["Basic, Premium and Luxury packages that you define", "Sell extras: welcome kits, wellness products, food, experiences, travel and merchandise", "Guests can buy your merchandise when they book or during their stay"] },
   { title: "QR guest check-in", items: ["Every booking has its own QR code", "Scan to check a guest in and out", "Track sessions, meals, activities and spa visits"] },
-  { title: "Marketing tools", items: ["Message past and future guests by email, WhatsApp or text", "Make a brochure with your own photos, or upload yours", "Automatic messages before and after a stay"] },
+  { title: "Marketing tools", items: ["Message past and future guests by email, WhatsApp or text", "Make a brochure with your own photos, or upload yours", "Automatic messages, and stays synced to your calendar"] },
   { title: "Your branding", items: ["Your own mini site with a choice of themes", "We design, make and deliver sustainable merchandise with your logo, in biodegradable packaging", "Messages sent in your retreat's name"] },
   { title: "Host rewards", items: ["Earn points for bookings, reviews and referrals", "Four host levels with growing benefits", "Fund your own offers for returning guests"] },
-  { title: "Team and support", items: ["Add team members with their own roles", "Analytics on views, bookings and guests", "A help centre and a partnership team to talk to"] },
+  { title: "Team and support", items: ["Add team members with their own roles", "Add-on services: SEO, success manager, marketing team, redesign", "A help centre and a partnership team to talk to"] },
 ];
 
 const PLANS = [

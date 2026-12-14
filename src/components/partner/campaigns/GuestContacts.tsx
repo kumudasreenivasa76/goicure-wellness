@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -18,7 +18,14 @@ type Filter = "all" | GuestStage;
 const emptyForm = () => ({ name: "", email: "", phone: "", retreat: RETREATS[0], arrive: today(), leave: today(), guests: "1" });
 
 /** Guest list with phone numbers, plus check-in and check-out. */
-export function GuestContacts({ onMessage }: { onMessage: (guestId: string) => void }) {
+let lastImport = 0;
+
+export function GuestContacts({ onMessage, importNow }: { onMessage: (guestId: string) => void; importNow?: number }) {
+  // Opens the file chooser straight away when the host pressed "Import guest list" on the first tab.
+  useEffect(() => {
+    if (importNow && importNow !== lastImport) { lastImport = importNow; fileInput.current?.click(); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [importNow]);
   const [contacts, setContacts] = useGuestContacts();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");

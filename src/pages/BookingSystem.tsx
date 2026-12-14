@@ -105,7 +105,7 @@ const BookingSystem = () => {
       selectedAddons,
       totalBookingAmount
     });
-    navigate('/booking-confirmation');
+    navigate('/bookings');
   };
 
   const testimonials = [

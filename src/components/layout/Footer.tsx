@@ -21,7 +21,7 @@ const Footer = () => {
     
     setIsSubscribing(true);
     await new Promise(resolve => setTimeout(resolve, 800));
-    toast.success('Welcome! Check your inbox for wellness inspiration.');
+    toast.success('Thank you. Our newsletter is not live yet, so nothing has been sent.');
     setEmail('');
     setIsSubscribing(false);
   };
@@ -29,7 +29,8 @@ const Footer = () => {
   const footerLinks = {
     discover: [
       { label: 'Find Retreats', path: '/search' },
-      { label: 'Yoga Retreats', path: '/yoga-retreats' },
+      { label: 'Yoga Retreats', path: '/search?q=yoga' },
+      { label: 'Wishlists', path: '/wishlist' },
       { label: 'Meditation', path: '/mindfulness' },
       { label: 'Spa & Wellness', path: '/spa' }
     ],
@@ -37,10 +38,12 @@ const Footer = () => {
       { label: 'About Us', path: '/about' },
       { label: 'Blog', path: '/blog' },
       { label: 'Careers', path: '/careers' },
-      { label: 'Contact', path: '/contact' }
+      { label: 'Contact', path: '/contact' },
+      { label: 'GoiCure Give', path: '/give' }
     ],
     partners: [
       { label: 'List Your Retreat', path: '/list-your-retreat' },
+      { label: 'Partner Brochure', path: '/partner-brochure' },
       { label: 'Partner Dashboard', path: '/partner-dashboard' }
     ],
     support: [
@@ -63,7 +66,7 @@ const Footer = () => {
               className="h-8 w-auto mb-4"
             />
             <p className="text-stone-400 text-sm leading-relaxed mb-4">
-              The world's leading platform for authentic wellness retreats.
+              Wellness retreats, checked and easy to book.
             </p>
             <form onSubmit={handleSubscribe} className="flex gap-2">
               <Input

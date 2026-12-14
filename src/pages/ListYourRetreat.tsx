@@ -10,6 +10,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { ArrowRight, BarChart3, Check, Globe, LifeBuoy, Quote, Car, Gift, Leaf, Package, Palette, QrCode, ScanLine, Send, Shirt, ShoppingBag, Sparkles, UserCheck, Users, Utensils, Wallet, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import AutomationDemo from "@/components/partner/AutomationDemo";
+import AddOnServices from "@/components/partner/AddOnServices";
 import { toast } from "sonner";
 
 // Images
@@ -975,6 +976,8 @@ const ListYourRetreat = () => {
           </p>
         </div>
       </section>
+
+      <AddOnServices onAsk={() => document.getElementById("book-a-call")?.scrollIntoView({ behavior: "smooth" })} />
 
       {/* Success stories */}
       <section className={SECTION}>

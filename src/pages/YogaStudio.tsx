@@ -412,7 +412,7 @@ const YogaStudio = () => {
             <Button
               size="sm"
               className="ml-4 bg-gradient-to-r from-primary to-accent text-primary-foreground hover:opacity-90"
-              onClick={() => navigate('/booking-system')}
+              onClick={() => navigate('/checkout')}
             >
               Book a Class
             </Button>
@@ -573,7 +573,7 @@ const YogaStudio = () => {
         )}
         <Button
           size="lg"
-          onClick={() => navigate('/booking-system')}
+          onClick={() => navigate('/checkout')}
           className="rounded-full w-14 h-14 p-0 shadow-2xl bg-gradient-to-br from-primary to-accent hover:scale-110 transition-all duration-300 group relative"
         >
           <CalendarDays className="w-6 h-6" />
@@ -682,7 +682,7 @@ const YogaStudio = () => {
               <Card 
                 key={classItem.id} 
                 className="group cursor-pointer hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 border-0 overflow-hidden bg-card shadow-lg"
-                onClick={() => navigate('/booking-system')}
+                onClick={() => navigate('/checkout')}
               >
                 <div className="flex flex-col">
                   {/* Image Section */}
@@ -747,7 +747,7 @@ const YogaStudio = () => {
                       className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground hover:shadow-lg transition-all duration-300 group/btn"
                       onClick={(e) => {
                         e.stopPropagation();
-                        navigate('/booking-system');
+                        navigate('/checkout');
                       }}
                     >
                       Book This Class
@@ -763,7 +763,7 @@ const YogaStudio = () => {
           <div className="text-center mt-12">
             <Button
               size="lg"
-              onClick={() => navigate('/booking-system')}
+              onClick={() => navigate('/checkout')}
               className="bg-gradient-to-r from-primary to-accent text-primary-foreground hover:shadow-xl transition-all duration-300 px-8"
             >
               View Full Schedule
@@ -1123,7 +1123,7 @@ const YogaStudio = () => {
                   <Button 
                     size="lg"
                     variant="outline"
-                    onClick={() => navigate('/booking-system')}
+                    onClick={() => navigate('/checkout')}
                     className="px-10 py-6 text-lg font-semibold rounded-2xl border-2 border-white text-white hover:bg-white hover:text-primary shadow-2xl hover:scale-105 transition-all"
                   >
                     <CalendarDays className="w-5 h-5 mr-2" />

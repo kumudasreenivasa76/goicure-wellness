@@ -13,10 +13,13 @@ import { Messenger, HelpSection } from '@/components/patient';
 import { destinationFor } from '@/data/destinations';
 import { TRAVELER_PROGRAM, awardOnce, useRewards } from '@/lib/rewards';
 import { GuestPassCard } from "@/components/GuestPassCard";
+import { readPassLog } from '@/lib/guestPass';
+import { TripCompanion } from '@/components/patient/TripCompanion';
+import { WaiverSection, EmailsSection, readWaivers } from '@/components/patient/WaiverAndEmails';
 import { TravelerRewards } from '@/components/rewards/TravelerRewards';
 import {
   BookOpen, CalendarDays, Check, Compass, ChevronRight, Copy, CreditCard, Download, FileText, Gift, Heart, HelpCircle, Home, LogOut,
-  MessageCircle, Plane, Search, Star, Ticket,
+  MessageCircle, Mail, PenLine, Plane, Search, Star, Ticket,
 } from 'lucide-react';
 
 // The traveler's own area: bookings, wishlist, payments, travel details,
@@ -29,7 +32,7 @@ const FIELD = 'mt-1.5 h-10 rounded-lg text-sm';
 const GREEN = 'bg-[#174D3A] text-white hover:bg-[#123E2F]';
 const PILL = 'inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium';
 
-type SectionId = 'overview' | 'companion' | 'bookings' | 'wishlist' | 'payments' | 'travel' | 'experiences' | 'messages' | 'reviews' | 'documents' | 'rewards' | 'passport' | 'help';
+type SectionId = 'overview' | 'companion' | 'bookings' | 'wishlist' | 'payments' | 'travel' | 'experiences' | 'messages' | 'emails' | 'waiver' | 'reviews' | 'documents' | 'rewards' | 'passport' | 'help';
 
 const NAV: { id: SectionId; label: string; icon: typeof Home }[] = [
   { id: 'overview', label: 'Overview', icon: Home },
@@ -40,6 +43,8 @@ const NAV: { id: SectionId; label: string; icon: typeof Home }[] = [
   { id: 'travel', label: 'Travel details', icon: Plane },
   { id: 'experiences', label: 'My experiences', icon: Ticket },
   { id: 'messages', label: 'Messages', icon: MessageCircle },
+  { id: 'emails', label: 'Emails', icon: Mail },
+  { id: 'waiver', label: 'Waiver', icon: PenLine },
   { id: 'reviews', label: 'Reviews', icon: Star },
   { id: 'documents', label: 'Documents', icon: FileText },
   { id: 'passport', label: 'Retreat passport', icon: BookOpen },
@@ -145,6 +150,7 @@ const PatientDashboard = () => {
   const next = upcoming[0];
   const nextRetreat = next ? getRetreatDetails(String(next.retreatId)) : null;
   const toReview = past.filter((b) => !myReviews[b.ref]);
+  const [waiverSigned, setWaiverSigned] = useState(() => Boolean(next && readWaivers()[next.ref]));
   const travelDone = Boolean(travel.fullName && travel.phone && travel.emergencyName && travel.emergencyPhone);
 
   const rewards = useRewards(TRAVELER_PROGRAM);
@@ -281,6 +287,7 @@ const PatientDashboard = () => {
                 <ul className="divide-y divide-neutral-100">
                   {[
                     !travelDone && { text: 'Fill in your travel details so your host knows when you arrive', to: 'travel' as SectionId, action: 'Fill in' },
+                    next && !waiverSigned && { text: 'Sign the waiver for your next retreat', to: 'waiver' as SectionId, action: 'Sign' },
                     next && next.total > next.paid && { text: `Pay the remaining ${money(next.total - next.paid)} for booking ${next.ref}`, to: 'payments' as SectionId, action: 'See payments' },
                     toReview.length > 0 && { text: `Review ${toReview.length === 1 ? 'the retreat' : `${toReview.length} retreats`} you stayed at and earn 200 points each`, to: 'reviews' as SectionId, action: 'Review' },
                     next && packed.length < PACKING.length && { text: `Packing list: ${packed.length} of ${PACKING.length} ticked`, to: 'travel' as SectionId, action: 'Open list' },
@@ -494,6 +501,14 @@ const PatientDashboard = () => {
       case 'messages':
         return <Messenger />;
 
+      case 'waiver':
+        if (!next || !nextRetreat) return <section className={CARD}><Empty text="When you book a retreat, the waiver to sign will show here." action="Find a retreat" to="/search" /></section>;
+        return <WaiverSection bookingRef={next.ref} retreatTitle={nextRetreat.title} hostName={nextRetreat.host.name} guestName={travel.fullName || ''} onSigned={() => setWaiverSigned(true)} />;
+
+      case 'emails':
+        if (!next || !nextRetreat) return <section className={CARD}><Empty text="When you book a retreat, the emails about it will show here." action="Find a retreat" to="/search" /></section>;
+        return <EmailsSection guestName={firstName} email={user?.email || ''} bookingRef={next.ref} retreatTitle={nextRetreat.title} hostName={nextRetreat.host.name} place={nextRetreat.place} startText={show(next.start)} depositText={money(next.paid)} balanceText={money(next.total - next.paid)} hasBalance={next.total > next.paid} waiverSigned={waiverSigned} />;
+
       case 'reviews':
         return (
           <section className={CARD}>
@@ -596,20 +611,7 @@ const PatientDashboard = () => {
                   <p className="font-outfit text-2xl font-semibold text-[#0F2F25]">{daysUntil(next.start)} days until you arrive</p>
                   <p className="text-sm text-neutral-600">{show(next.start)} · {nextRetreat.place}, {nextRetreat.country}</p>
                 </section>
-                <section className={CARD}>
-                  <div className="border-b border-neutral-200 px-5 py-4"><h2 className={HEADING}>Getting ready</h2><p className="text-[13px] text-neutral-500">{prep.filter((p) => p.done).length} of {prep.length} done</p></div>
-                  <ul className="divide-y divide-neutral-100">
-                    {prep.map((item) => (
-                      <li key={item.text} className="flex items-center justify-between gap-3 px-5 py-3">
-                        <div className="flex items-center gap-3">
-                          <span className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-full border', item.done ? 'border-[#174D3A] bg-[#174D3A] text-white' : 'border-neutral-300')}>{item.done && <Check className="h-3 w-3" />}</span>
-                          <span className="text-sm text-neutral-800">{item.text}</span>
-                        </div>
-                        <button type="button" onClick={() => setSection(item.to)} className="flex shrink-0 items-center gap-0.5 text-[13px] font-medium text-[#174D3A]">{item.done ? 'View' : item.action} <ChevronRight className="h-4 w-4" /></button>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
+                <TripCompanion retreatTitle={nextRetreat.title} place={nextRetreat.place} hostName={nextRetreat.host.name} daysLeft={daysUntil(next.start)} balance={next.total - next.paid} balanceText={money(next.total - next.paid)} travelDone={travelDone} waiverSigned={waiverSigned} packedCount={packed.length} packingTotal={PACKING.length} onGo={(to) => setSection(to)} />
                 <div className="grid gap-5 lg:grid-cols-2">
                   <section className={cn(CARD, 'p-5')}>
                     <h2 className={HEADING}>Getting there</h2>
@@ -628,6 +630,22 @@ const PatientDashboard = () => {
 
             {phase === 'during' && nextRetreat && (
               <>
+                {next && (() => {
+                  const mine = readPassLog().filter((e) => e.code === next.ref);
+                  return (
+                    <section className={CARD}>
+                      <div className="border-b border-neutral-200 px-5 py-4"><h2 className={HEADING}>Your stay so far</h2><p className="text-[13px] text-neutral-500">Each time your host scans your QR guest pass, it shows here.</p></div>
+                      {mine.length === 0
+                        ? <p className="px-5 py-5 text-sm text-neutral-600">Nothing yet. Show your guest pass when you arrive, at meals and at sessions.</p>
+                        : <ul className="divide-y divide-neutral-100">{mine.slice(0, 12).map((e) => (
+                            <li key={e.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                              <span className="flex items-center gap-3 text-sm text-neutral-800"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#174D3A] text-white"><Check className="h-3 w-3" /></span>{e.note ? `${e.note} (${e.use})` : e.use}</span>
+                              <span className="shrink-0 text-xs text-neutral-500">{new Date(e.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+                            </li>
+                          ))}</ul>}
+                    </section>
+                  );
+                })()}
                 <section className={cn(CARD, 'p-5')}>
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div><h2 className={HEADING}>Daily schedule</h2><p className="text-[13px] text-neutral-500">{nextRetreat.title}. Times can shift a little on the day.</p></div>

@@ -1,454 +1,209 @@
-import { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from '@/components/ui/separator';
-import { 
-  MessageCircle, Send, Paperclip, Image, Smile, Phone, 
-  Video, MoreVertical, Check, CheckCheck, Clock, Search,
-  ArrowLeft, X, Sparkles
-} from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, Check, MessageCircle, Search, Send, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { retreatDetails } from '@/data/retreatDetails';
 
-interface Message {
-  id: string;
-  senderId: string;
-  content: string;
-  timestamp: Date;
-  type: 'text' | 'image' | 'file';
-  status: 'sending' | 'sent' | 'delivered' | 'read';
-}
+// Messages between a traveler and their retreat hosts, plus the GoiRetreat team.
+// Preview: the starting messages are samples and anything written here is saved in this
+// browser only. Nothing is delivered to a host yet.
 
-interface Conversation {
-  id: string;
-  retreatName: string;
-  retreatImage: string;
-  host: {
-    id: string;
-    name: string;
-    avatar: string;
-    role: string;
-    online: boolean;
-    lastSeen?: string;
+interface Message { id: string; from: 'me' | 'them'; text: string; at: number }
+interface Thread { id: string; name: string; about: string; image?: string; replyTime: string; unread: boolean; messages: Message[] }
+
+const HOUR = 3600000;
+const DAY = 24 * HOUR;
+const STORE_KEY = 'goiretreat-messages';
+const READ_KEY = 'goiretreat-messages-read';
+
+const QUICK_REPLIES = ['What time can I check in?', 'I have a dietary need to tell you about', 'How do I get there from the airport?', 'Can I arrive a day early?'];
+
+const hostThread = (retreatId: number, unread: boolean, messages: [Message['from'], string, number][]): Thread | null => {
+  const retreat = retreatDetails.find((r) => r.id === retreatId);
+  if (!retreat) return null;
+  return {
+    id: `retreat-${retreatId}`, name: retreat.host.name, about: retreat.title, image: retreat.images[0], replyTime: retreat.host.replyTime, unread,
+    messages: messages.map(([from, text, ago], index) => ({ id: `s${retreatId}-${index}`, from, text, at: Date.now() - ago })),
   };
-  lastMessage: string;
-  lastMessageTime: string;
-  unreadCount: number;
-  messages: Message[];
-}
+};
 
-const mockConversations: Conversation[] = [
+const buildThreads = (): Thread[] => [
+  hostThread(2, true, [
+    ['them', 'Welcome, and thank you for booking with us. Is there anything you would like to focus on during your week?', 3 * DAY],
+    ['me', 'Thank you. I would like to rest properly and learn a little meditation.', 2 * DAY],
+    ['them', 'That suits the week well. We have a quiet morning sit every day at sunrise, and you are welcome to join.', 5 * HOUR],
+    ['them', 'One more thing: please send your arrival time when you have it, so we can arrange your pickup.', 2 * HOUR],
+  ]),
+  hostThread(1, false, [
+    ['them', 'Thank you for staying with us. We hope the weekend gave you some rest.', 90 * DAY],
+    ['me', 'It did. Thank you for looking after me so well.', 89 * DAY],
+  ]),
   {
-    id: '1',
-    retreatName: 'Mindful Yoga Retreat',
-    retreatImage: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=100',
-    host: {
-      id: 'host1',
-      name: 'Maya Dewi',
-      avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100',
-      role: 'Lead Facilitator',
-      online: true
-    },
-    lastMessage: 'Looking forward to welcoming you! 🙏',
-    lastMessageTime: '2 hours ago',
-    unreadCount: 1,
-    messages: [
-      {
-        id: 'm1',
-        senderId: 'host1',
-        content: "Namaste! I'm so happy you've joined us for the retreat. Is there anything specific you'd like to focus on during your stay?",
-        timestamp: new Date(Date.now() - 86400000 * 2),
-        type: 'text',
-        status: 'read'
-      },
-      {
-        id: 'm2',
-        senderId: 'user',
-        content: "Hi Maya! I'm really looking forward to it. I'd love to focus on stress relief and maybe try some meditation practices.",
-        timestamp: new Date(Date.now() - 86400000),
-        type: 'text',
-        status: 'read'
-      },
-      {
-        id: 'm3',
-        senderId: 'host1',
-        content: "That's wonderful! We have some beautiful guided meditations planned. I'll make sure to include you in our sunrise sessions by the rice terraces. 🌅",
-        timestamp: new Date(Date.now() - 7200000),
-        type: 'text',
-        status: 'read'
-      },
-      {
-        id: 'm4',
-        senderId: 'host1',
-        content: "Looking forward to welcoming you! 🙏",
-        timestamp: new Date(Date.now() - 3600000),
-        type: 'text',
-        status: 'delivered'
-      }
-    ]
+    id: 'support', name: 'GoiRetreat team', about: 'Help with bookings and payments', replyTime: 'Usually replies within a day', unread: false,
+    messages: [{ id: 'sup-0', from: 'them', text: 'Hello. If you need help with a booking, a payment or anything else, write to us here.', at: Date.now() - 30 * DAY }],
   },
-  {
-    id: '2',
-    retreatName: 'Ayurveda Healing Journey',
-    retreatImage: 'https://images.unsplash.com/photo-1545205597-3d9d02c29597?w=100',
-    host: {
-      id: 'host2',
-      name: 'Dr. Arjun Sharma',
-      avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100',
-      role: 'Ayurvedic Doctor',
-      online: false,
-      lastSeen: '3 hours ago'
-    },
-    lastMessage: 'Please fill out the health questionnaire before arrival',
-    lastMessageTime: 'Yesterday',
-    unreadCount: 0,
-    messages: [
-      {
-        id: 'm1',
-        senderId: 'host2',
-        content: "Welcome! I'll be designing a personalized Ayurvedic program for you. Please fill out the health questionnaire before arrival.",
-        timestamp: new Date(Date.now() - 86400000),
-        type: 'text',
-        status: 'read'
-      }
-    ]
-  },
-  {
-    id: '3',
-    retreatName: 'Thermal Springs Healing',
-    retreatImage: 'https://images.unsplash.com/photo-1515238152791-8216bfdf89a7?w=100',
-    host: {
-      id: 'host3',
-      name: 'Sigrid Olsen',
-      avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100',
-      role: 'Wellness Director',
-      online: true
-    },
-    lastMessage: 'The Northern Lights have been amazing!',
-    lastMessageTime: '3 days ago',
-    unreadCount: 0,
-    messages: []
-  }
-];
+].filter((t): t is Thread => Boolean(t));
 
-interface MessengerProps {
-  isFullScreen?: boolean;
-  onClose?: () => void;
-  initialConversationId?: string;
-}
+const timeOf = (at: number) => new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const dayOf = (at: number) => {
+  const date = new Date(at);
+  const today = new Date();
+  const yesterday = new Date(Date.now() - DAY);
+  if (date.toDateString() === today.toDateString()) return 'Today';
+  if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+};
+const initials = (name: string) => name.split(' ').slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+
+const read = <T,>(key: string, fallback: T): T => {
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+};
+
+interface MessengerProps { isFullScreen?: boolean; onClose?: () => void; initialConversationId?: string }
 
 export const Messenger = ({ isFullScreen = false, onClose, initialConversationId }: MessengerProps) => {
-  const [conversations] = useState<Conversation[]>(mockConversations);
-  const [activeConversation, setActiveConversation] = useState<Conversation | null>(
-    initialConversationId ? mockConversations.find(c => c.id === initialConversationId) || null : null
+  const base = useMemo(buildThreads, []);
+  const [mine, setMine] = useState<Record<string, Message[]>>(() => read(STORE_KEY, {}));
+  const [seen, setSeen] = useState<string[]>(() => read(READ_KEY, []));
+  const [activeId, setActiveId] = useState<string | null>(initialConversationId ?? base[0]?.id ?? null);
+  const [openOnPhone, setOpenOnPhone] = useState(Boolean(initialConversationId));
+  const [draft, setDraft] = useState('');
+  const [query, setQuery] = useState('');
+  const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { try { localStorage.setItem(STORE_KEY, JSON.stringify(mine)); } catch { /* storage blocked */ } }, [mine]);
+  useEffect(() => { try { localStorage.setItem(READ_KEY, JSON.stringify(seen)); } catch { /* storage blocked */ } }, [seen]);
+
+  const threads = useMemo(
+    () => base.map((t) => ({ ...t, messages: [...t.messages, ...(mine[t.id] || [])], unread: t.unread && !seen.includes(t.id) })),
+    [base, mine, seen],
   );
-  const [message, setMessage] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [localMessages, setLocalMessages] = useState<Message[]>([]);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const shown = threads.filter((t) => `${t.name} ${t.about}`.toLowerCase().includes(query.toLowerCase()));
+  const active = threads.find((t) => t.id === activeId) || null;
 
   useEffect(() => {
-    if (activeConversation) {
-      setLocalMessages(activeConversation.messages);
-    }
-  }, [activeConversation]);
+    if (activeId && !seen.includes(activeId)) setSeen((prev) => [...prev, activeId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeId]);
+  useEffect(() => { endRef.current?.scrollIntoView({ block: 'nearest' }); }, [activeId, active?.messages.length]);
 
-  useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [localMessages]);
-
-  const handleSend = () => {
-    if (!message.trim() || !activeConversation) return;
-
-    const newMessage: Message = {
-      id: `m${Date.now()}`,
-      senderId: 'user',
-      content: message.trim(),
-      timestamp: new Date(),
-      type: 'text',
-      status: 'sending'
-    };
-
-    setLocalMessages(prev => [...prev, newMessage]);
-    setMessage('');
-
-    // Simulate message sent
-    setTimeout(() => {
-      setLocalMessages(prev => 
-        prev.map(m => m.id === newMessage.id ? { ...m, status: 'delivered' as const } : m)
-      );
-    }, 1000);
+  const send = (text: string) => {
+    const clean = text.trim();
+    if (!clean || !active) return;
+    setMine((prev) => ({ ...prev, [active.id]: [...(prev[active.id] || []), { id: `m-${Date.now()}`, from: 'me', text: clean, at: Date.now() }] }));
+    setDraft('');
   };
 
-  const formatTime = (date: Date) => {
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  };
-
-  const formatDate = (date: Date) => {
-    const today = new Date();
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
-
-    if (date.toDateString() === today.toDateString()) return 'Today';
-    if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  };
-
-  const filteredConversations = conversations.filter(c =>
-    c.host.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    c.retreatName.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const avatar = (thread: Thread, size: string) => thread.image
+    ? <img src={thread.image} alt="" className={cn('shrink-0 rounded-full object-cover', size)} />
+    : <span className={cn('flex shrink-0 items-center justify-center rounded-full bg-[#174D3A] text-xs font-semibold text-white', size)}>{initials(thread.name)}</span>;
 
   return (
-    <Card className={cn(
-      "border-border/50 shadow-sm overflow-hidden",
-      isFullScreen && "fixed inset-4 z-50"
-    )}>
-      <CardHeader className="pb-0 bg-gradient-to-r from-sky-50 to-blue-50">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-500 flex items-center justify-center shadow-lg shadow-sky-500/20">
-              <MessageCircle className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <CardTitle className="text-lg font-outfit">Messages</CardTitle>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Chat with your retreat hosts
-              </p>
+    <div className={cn('overflow-hidden rounded-xl border border-neutral-200 bg-white', isFullScreen && 'fixed inset-4 z-50 shadow-2xl')}>
+      <div className="flex items-center justify-between gap-3 border-b border-amber-200 bg-amber-50 px-5 py-2.5">
+        <p className="text-[13px] leading-relaxed text-amber-900">Preview: these are sample conversations. What you write is saved on this device and is not sent to the host yet.</p>
+        {onClose && <button type="button" aria-label="Close messages" onClick={onClose} className="shrink-0 text-amber-900"><X className="h-4 w-4" /></button>}
+      </div>
+
+      <div className={cn('flex', isFullScreen ? 'h-[calc(100%-45px)]' : 'h-[600px]')}>
+        {/* Conversations */}
+        <div className={cn('w-full shrink-0 flex-col border-r border-neutral-200 md:flex md:w-[300px]', openOnPhone ? 'hidden' : 'flex')}>
+          <div className="border-b border-neutral-200 p-3">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search conversations" placeholder="Search by host or retreat" className="h-10 w-full rounded-lg border border-neutral-200 bg-neutral-50 pl-9 pr-3 text-sm text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-[#174D3A] focus:bg-white" />
             </div>
           </div>
-          {onClose && (
-            <Button variant="ghost" size="icon" onClick={onClose}>
-              <X className="w-5 h-5" />
-            </Button>
-          )}
+          <div className="flex-1 overflow-y-auto">
+            {shown.length === 0 && <p className="px-4 py-8 text-center text-sm text-neutral-500">No conversations match that search.</p>}
+            {shown.map((thread) => {
+              const last = thread.messages[thread.messages.length - 1];
+              return (
+                <button key={thread.id} type="button" onClick={() => { setActiveId(thread.id); setOpenOnPhone(true); }}
+                  className={cn('flex w-full items-center gap-3 border-b border-neutral-100 px-4 py-3 text-left transition-colors', activeId === thread.id ? 'bg-[#F4F8F5]' : 'hover:bg-neutral-50')}>
+                  {avatar(thread, 'h-11 w-11')}
+                  <span className="min-w-0 flex-1 text-sm">
+                    <span className="flex items-center justify-between gap-2 text-sm">
+                      <span className="truncate text-sm font-semibold text-[#0F2F25]">{thread.name}</span>
+                      {last && <span className="shrink-0 text-xs text-neutral-500">{dayOf(last.at)}</span>}
+                    </span>
+                    <span className="block truncate text-xs text-neutral-500">{thread.about}</span>
+                    {last && <span className={cn('mt-0.5 block truncate text-[13px]', thread.unread ? 'font-semibold text-neutral-900' : 'text-neutral-600')}>{last.from === 'me' ? 'You: ' : ''}{last.text}</span>}
+                  </span>
+                  {thread.unread && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#174D3A] text-[0px]" aria-label="Unread" />}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </CardHeader>
 
-      <CardContent className="p-0">
-        <div className="flex h-[500px]">
-          {/* Conversations list */}
-          <div className={cn(
-            "w-full md:w-80 border-r border-border flex-shrink-0",
-            activeConversation && "hidden md:block"
-          )}>
-            {/* Search */}
-            <div className="p-3 border-b border-border">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input 
-                  placeholder="Search conversations..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9"
-                />
+        {/* Open conversation */}
+        {active ? (
+          <div className={cn('min-w-0 flex-1 flex-col md:flex', openOnPhone ? 'flex' : 'hidden')}>
+            <div className="flex items-center gap-3 border-b border-neutral-200 px-4 py-3">
+              <button type="button" aria-label="Back to conversations" onClick={() => setOpenOnPhone(false)} className="text-neutral-600 md:hidden"><ArrowLeft className="h-5 w-5" /></button>
+              {avatar(active, 'h-10 w-10')}
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-[#0F2F25]">{active.name}</p>
+                <p className="truncate text-xs text-neutral-500">{active.about} · {active.replyTime}</p>
               </div>
             </div>
 
-            {/* Conversation list */}
-            <ScrollArea className="h-[calc(100%-57px)]">
-              {filteredConversations.map((conv) => (
-                <motion.button
-                  key={conv.id}
-                  whileHover={{ backgroundColor: 'hsl(var(--muted))' }}
-                  onClick={() => setActiveConversation(conv)}
-                  className={cn(
-                    "w-full flex items-center gap-3 p-3 text-left transition-colors border-b border-border/50",
-                    activeConversation?.id === conv.id && "bg-muted"
-                  )}
-                >
-                  <div className="relative">
-                    <Avatar className="h-12 w-12">
-                      <AvatarImage src={conv.host.avatar} />
-                      <AvatarFallback>{conv.host.name.charAt(0)}</AvatarFallback>
-                    </Avatar>
-                    {conv.host.online && (
-                      <span className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-white rounded-full" />
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between">
-                      <p className="font-medium text-sm truncate">{conv.host.name}</p>
-                      <span className="text-xs text-muted-foreground">{conv.lastMessageTime}</span>
-                    </div>
-                    <p className="text-xs text-muted-foreground truncate">{conv.retreatName}</p>
-                    <p className={cn(
-                      "text-sm truncate",
-                      conv.unreadCount > 0 ? "font-medium text-foreground" : "text-muted-foreground"
-                    )}>
-                      {conv.lastMessage}
-                    </p>
-                  </div>
-                  {conv.unreadCount > 0 && (
-                    <Badge className="bg-primary text-primary-foreground min-w-5 h-5 flex items-center justify-center">
-                      {conv.unreadCount}
-                    </Badge>
-                  )}
-                </motion.button>
-              ))}
-            </ScrollArea>
-          </div>
-
-          {/* Chat area */}
-          {activeConversation ? (
-            <div className="flex-1 flex flex-col">
-              {/* Chat header */}
-              <div className="flex items-center gap-3 p-3 border-b border-border bg-white">
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="md:hidden"
-                  onClick={() => setActiveConversation(null)}
-                >
-                  <ArrowLeft className="w-5 h-5" />
-                </Button>
-                <Avatar className="h-10 w-10">
-                  <AvatarImage src={activeConversation.host.avatar} />
-                  <AvatarFallback>{activeConversation.host.name.charAt(0)}</AvatarFallback>
-                </Avatar>
-                <div className="flex-1">
-                  <p className="font-medium text-sm">{activeConversation.host.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {activeConversation.host.online ? (
-                      <span className="text-emerald-600">Online</span>
-                    ) : (
-                      `Last seen ${activeConversation.host.lastSeen}`
-                    )}
-                  </p>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Button variant="ghost" size="icon" className="h-9 w-9">
-                    <Phone className="w-4 h-4" />
-                  </Button>
-                  <Button variant="ghost" size="icon" className="h-9 w-9">
-                    <Video className="w-4 h-4" />
-                  </Button>
-                  <Button variant="ghost" size="icon" className="h-9 w-9">
-                    <MoreVertical className="w-4 h-4" />
-                  </Button>
-                </div>
-              </div>
-
-              {/* Messages */}
-              <ScrollArea className="flex-1 p-4" ref={scrollRef}>
-                <div className="space-y-4">
-                  {/* Retreat info */}
-                  <div className="text-center py-2">
-                    <Badge variant="secondary" className="gap-1">
-                      <Sparkles className="w-3 h-3" />
-                      {activeConversation.retreatName}
-                    </Badge>
-                  </div>
-
-                  {localMessages.map((msg, index) => {
-                    const isUser = msg.senderId === 'user';
-                    const showDate = index === 0 || 
-                      formatDate(new Date(localMessages[index - 1].timestamp)) !== formatDate(new Date(msg.timestamp));
-
-                    return (
-                      <div key={msg.id}>
-                        {showDate && (
-                          <div className="text-center my-4">
-                            <span className="text-xs text-muted-foreground bg-muted px-3 py-1 rounded-full">
-                              {formatDate(new Date(msg.timestamp))}
-                            </span>
-                          </div>
-                        )}
-                        <motion.div
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          className={cn("flex gap-2", isUser && "justify-end")}
-                        >
-                          {!isUser && (
-                            <Avatar className="h-8 w-8 flex-shrink-0">
-                              <AvatarImage src={activeConversation.host.avatar} />
-                              <AvatarFallback>{activeConversation.host.name.charAt(0)}</AvatarFallback>
-                            </Avatar>
-                          )}
-                          <div className={cn(
-                            "max-w-[75%] rounded-2xl px-4 py-2",
-                            isUser 
-                              ? "bg-primary text-primary-foreground rounded-tr-sm" 
-                              : "bg-muted rounded-tl-sm"
-                          )}>
-                            <p className="text-sm">{msg.content}</p>
-                            <div className={cn(
-                              "flex items-center gap-1 mt-1",
-                              isUser ? "justify-end" : ""
-                            )}>
-                              <span className={cn(
-                                "text-[10px]",
-                                isUser ? "text-primary-foreground/70" : "text-muted-foreground"
-                              )}>
-                                {formatTime(new Date(msg.timestamp))}
-                              </span>
-                              {isUser && (
-                                msg.status === 'sending' ? (
-                                  <Clock className="w-3 h-3 text-primary-foreground/70" />
-                                ) : msg.status === 'read' ? (
-                                  <CheckCheck className="w-3 h-3 text-sky-300" />
-                                ) : (
-                                  <Check className="w-3 h-3 text-primary-foreground/70" />
-                                )
-                              )}
-                            </div>
-                          </div>
-                        </motion.div>
+            <div className="flex-1 space-y-3 overflow-y-auto bg-[#FAFBFA] px-4 py-4">
+              {active.messages.map((message, index) => {
+                const isMine = message.from === 'me';
+                const newDay = index === 0 || dayOf(active.messages[index - 1].at) !== dayOf(message.at);
+                return (
+                  <div key={message.id}>
+                    {newDay && <p className="my-3 text-center text-xs text-neutral-500">{dayOf(message.at)}</p>}
+                    <div className={cn('flex', isMine && 'justify-end')}>
+                      <div className={cn('max-w-[78%] rounded-2xl px-4 py-2.5', isMine ? 'rounded-br-sm bg-[#174D3A]' : 'rounded-bl-sm border border-neutral-200 bg-white')}>
+                        <p className={cn('whitespace-pre-wrap text-sm leading-relaxed', isMine ? 'text-white' : 'text-neutral-800')}>{message.text}</p>
+                        <p className={cn('mt-1 flex items-center gap-1 text-[11px]', isMine ? 'justify-end text-white/70' : 'text-neutral-500')}>
+                          {timeOf(message.at)} {isMine && <><Check className="h-3 w-3" /> Saved</>}
+                        </p>
                       </div>
-                    );
-                  })}
-                </div>
-              </ScrollArea>
+                    </div>
+                  </div>
+                );
+              })}
+              <div ref={endRef} />
+            </div>
 
-              {/* Message input */}
-              <div className="p-3 border-t border-border bg-white">
-                <form 
-                  onSubmit={(e) => { e.preventDefault(); handleSend(); }}
-                  className="flex items-center gap-2"
-                >
-                  <Button type="button" variant="ghost" size="icon" className="h-9 w-9 flex-shrink-0">
-                    <Paperclip className="w-5 h-5" />
-                  </Button>
-                  <Button type="button" variant="ghost" size="icon" className="h-9 w-9 flex-shrink-0">
-                    <Image className="w-5 h-5" />
-                  </Button>
-                  <Input 
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Type a message..."
-                    className="flex-1"
-                  />
-                  <Button type="button" variant="ghost" size="icon" className="h-9 w-9 flex-shrink-0">
-                    <Smile className="w-5 h-5" />
-                  </Button>
-                  <Button 
-                    type="submit" 
-                    size="icon" 
-                    className="h-9 w-9 flex-shrink-0"
-                    disabled={!message.trim()}
-                  >
-                    <Send className="w-4 h-4" />
-                  </Button>
-                </form>
-              </div>
+            <div className="border-t border-neutral-200 bg-white px-4 py-3">
+              {active.id !== 'support' && (
+                <div className="mb-2.5 flex gap-1.5 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {QUICK_REPLIES.map((reply) => (
+                    <button key={reply} type="button" onClick={() => setDraft(reply)} className="shrink-0 rounded-full border border-neutral-200 bg-white px-3 py-1 text-[13px] text-neutral-700 hover:border-[#174D3A] hover:text-[#174D3A]">{reply}</button>
+                  ))}
+                </div>
+              )}
+              <form onSubmit={(e) => { e.preventDefault(); send(draft); }} className="flex items-end gap-2">
+                <textarea
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(draft); } }}
+                  rows={1}
+                  aria-label={`Message to ${active.name}`}
+                  placeholder={`Write to ${active.name}`}
+                  className="max-h-28 min-h-[42px] flex-1 resize-none rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-[#174D3A] focus:bg-white"
+                />
+                <button type="submit" disabled={!draft.trim()} className="flex h-[42px] shrink-0 items-center gap-1.5 rounded-xl bg-[#174D3A] px-4 text-sm font-medium text-white hover:bg-[#123E2F] disabled:opacity-40">
+                  <Send className="h-4 w-4" /> Send
+                </button>
+              </form>
             </div>
-          ) : (
-            <div className="flex-1 hidden md:flex items-center justify-center text-muted-foreground">
-              <div className="text-center">
-                <MessageCircle className="w-16 h-16 mx-auto mb-4 text-muted-foreground/30" />
-                <p className="font-medium">Select a conversation</p>
-                <p className="text-sm">Choose a host to start chatting</p>
-              </div>
+          </div>
+        ) : (
+          <div className="hidden flex-1 items-center justify-center md:flex">
+            <div className="text-center">
+              <MessageCircle className="mx-auto h-10 w-10 text-neutral-300" />
+              <p className="mt-3 text-sm font-medium text-neutral-700">Choose a conversation</p>
             </div>
-          )}
-        </div>
-      </CardContent>
-    </Card>
+          </div>
+        )}
+      </div>
+    </div>
   );
 };
+
+export default Messenger;

@@ -19,6 +19,7 @@ import {
   Gift,
   Package,
   QrCode,
+  BedDouble,
 } from "lucide-react";
 import {
   Sidebar,
@@ -50,12 +51,12 @@ const ROLE_NAV_ACCESS: Record<PlatformRole, {
 }> = {
   account_owner: {
     main: ["Dashboard", "Profile", "Mini Site", "Team", "Retreats", "Packages"],
-    analytics: ["Bookings", "Check-in", "Revenue", "Reviews", "Analytics", "Campaigns", "Rewards", "Messages"],
+    analytics: ["Bookings", "Check-in", "Rooms", "Revenue", "Reviews", "Analytics", "Campaigns", "Rewards", "Messages"],
     canAddRetreat: true,
   },
   retreat_manager: {
     main: ["Dashboard", "Retreats", "Packages"],
-    analytics: ["Bookings", "Check-in", "Messages"],
+    analytics: ["Bookings", "Check-in", "Rooms", "Messages"],
     canAddRetreat: false,
   },
   content_editor: {
@@ -75,7 +76,7 @@ const ROLE_NAV_ACCESS: Record<PlatformRole, {
   },
   onsite_staff: {
     main: ["Dashboard"],
-    analytics: ["Bookings", "Check-in", "Messages"],
+    analytics: ["Bookings", "Check-in", "Rooms", "Messages"],
     canAddRetreat: false,
   },
   guest: {
@@ -90,7 +91,7 @@ const ROLE_NAV_ACCESS: Record<PlatformRole, {
   },
   platform_admin: {
     main: ["Dashboard", "Profile", "Team", "Retreats", "Packages"],
-    analytics: ["Bookings", "Check-in", "Revenue", "Reviews", "Analytics", "Campaigns", "Rewards", "Messages"],
+    analytics: ["Bookings", "Check-in", "Rooms", "Revenue", "Reviews", "Analytics", "Campaigns", "Rewards", "Messages"],
     canAddRetreat: true,
   },
   trust_safety_admin: {
@@ -100,12 +101,12 @@ const ROLE_NAV_ACCESS: Record<PlatformRole, {
   },
   support_agent: {
     main: ["Dashboard"],
-    analytics: ["Bookings", "Check-in", "Messages", "Reviews"],
+    analytics: ["Bookings", "Check-in", "Rooms", "Messages", "Reviews"],
     canAddRetreat: false,
   },
   super_admin: {
     main: ["Dashboard", "Profile", "Team", "Retreats", "Packages"],
-    analytics: ["Bookings", "Check-in", "Revenue", "Reviews", "Analytics", "Campaigns", "Rewards", "Messages"],
+    analytics: ["Bookings", "Check-in", "Rooms", "Revenue", "Reviews", "Analytics", "Campaigns", "Rewards", "Messages"],
     canAddRetreat: true,
   },
 };
@@ -129,6 +130,7 @@ const allMainItems: NavItem[] = [
 const allAnalyticsItems: NavItem[] = [
   { title: "Bookings", url: "/partner/bookings", icon: Calendar, badge: "2" },
   { title: "Check-in", url: "/partner/check-in", icon: QrCode },
+  { title: "Rooms", url: "/partner/rooms", icon: BedDouble },
   { title: "Revenue", url: "/partner/revenue", icon: DollarSign },
   { title: "Reviews", url: "/partner/reviews", icon: Star, badge: "4" },
   { title: "Analytics", url: "/partner/analytics", icon: BarChart3 },
