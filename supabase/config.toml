@@ -1,0 +1,67 @@
+project_id = "zrgpjylzfqipfsgqczaz"
+
+[functions.wellness-chat]
+verify_jwt = false
+
+[functions.validate-email]
+verify_jwt = false
+
+[functions.analyze-intake]
+verify_jwt = false
+
+[functions.partner-ai-assistant]
+verify_jwt = false
+
+[functions.partner-retreats]
+verify_jwt = true
+
+[functions.partner-bookings]
+verify_jwt = true
+
+[functions.partner-analytics]
+verify_jwt = true
+
+[functions.search-retreats]
+verify_jwt = false
+
+[functions.checkout]
+verify_jwt = true
+
+[functions.admin-users]
+verify_jwt = true
+
+[functions.admin-organizations]
+verify_jwt = true
+
+[functions.admin-analytics]
+verify_jwt = true
+
+[functions.ai-concierge]
+verify_jwt = false
+
+[functions.ai-retreat-finder]
+verify_jwt = false
+
+[functions.ai-natural-search]
+verify_jwt = false
+
+[functions.ai-content-generator]
+verify_jwt = false
+
+[functions.ai-review-analyzer]
+verify_jwt = false
+
+[functions.ai-booking-support]
+verify_jwt = false
+
+[functions.ai-analytics]
+verify_jwt = true
+
+[functions.ai-safety-compliance]
+verify_jwt = true
+
+[functions.mini-site-assistant]
+verify_jwt = false
+
+[functions.partner-writer]
+verify_jwt = true

@@ -1,0 +1,584 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Enhanced wellness design system with modern typography and animations */
+
+@layer base {
+  :root {
+    /* Modern Clean Design System */
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    /* Vibrant teal primary */
+    --primary: 187 76% 44%;
+    --primary-foreground: 0 0% 100%;
+    --primary-light: 187 66% 54%;
+    --primary-dark: 187 76% 34%;
+    --primary-glow: 187 56% 64%;
+
+    /* Clean secondary */
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+
+    /* Vibrant accent */
+    --accent: 187 76% 44%;
+    --accent-foreground: 0 0% 100%;
+    --accent-light: 187 66% 54%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 187 76% 44%;
+
+    --radius: 0.75rem;
+
+    /* Color tokens */
+    --medical-blue: 210 80% 52%;
+    --medical-teal: 187 76% 44%;
+    --medical-mint: 165 45% 75%;
+    --medical-gray: 215 16% 47%;
+    --medical-light: 210 40% 98%;
+    
+    /* Modern gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(187 76% 44%) 0%, hsl(187 66% 54%) 100%);
+    --gradient-secondary: linear-gradient(135deg, hsl(210 80% 52%) 0%, hsl(187 76% 44%) 100%);
+    --gradient-hero: linear-gradient(135deg, rgba(23, 162, 184, 0.05) 0%, rgba(23, 162, 184, 0.02) 100%);
+    --gradient-card: linear-gradient(180deg, rgba(255, 255, 255, 1) 0%, rgba(248, 250, 252, 1) 100%);
+    --gradient-mesh: radial-gradient(at 40% 20%, rgba(23, 162, 184, 0.06) 0px, transparent 50%), radial-gradient(at 80% 0%, rgba(23, 162, 184, 0.04) 0px, transparent 50%);
+    
+    /* Modern shadows */
+    --shadow-primary: 0 8px 30px -4px rgba(23, 162, 184, 0.15);
+    --shadow-card: 0 4px 20px -4px rgba(0, 0, 0, 0.05);
+    --shadow-glow: 0 0 40px rgba(23, 162, 184, 0.15);
+    
+    /* Smooth transitions */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+    --sidebar-background: 0 0% 98%;
+
+    --sidebar-foreground: 240 5.3% 26.1%;
+
+    --sidebar-primary: 240 5.9% 10%;
+
+    --sidebar-primary-foreground: 0 0% 98%;
+
+    --sidebar-accent: 240 4.8% 95.9%;
+
+    --sidebar-accent-foreground: 240 5.9% 10%;
+
+    --sidebar-border: 220 13% 91%;
+
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 240 15% 8%;
+    --foreground: 0 0% 95%;
+
+    --card: 240 12% 12%;
+    --card-foreground: 0 0% 95%;
+
+    --popover: 240 12% 12%;
+    --popover-foreground: 0 0% 95%;
+
+    --primary: 165 65% 50%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 240 10% 18%;
+    --secondary-foreground: 0 0% 95%;
+
+    --muted: 240 10% 18%;
+    --muted-foreground: 240 5% 65%;
+
+    --accent: 165 45% 20%;
+    --accent-foreground: 0 0% 95%;
+
+    --destructive: 0 75% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 240 10% 20%;
+    --input: 240 10% 20%;
+    --ring: 165 65% 50%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+html {
+  scroll-behavior: smooth;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    overflow-x: hidden;
+    @apply bg-background text-foreground font-outfit antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+    font-variation-settings: 'opsz' 32;
+    letter-spacing: -0.01em;
+  }
+  
+  /* Editorial typography - calm, readable, elegant */
+  h1 {
+    @apply font-outfit text-4xl md:text-5xl lg:text-6xl font-light tracking-tight;
+    letter-spacing: -0.02em;
+  }
+  
+  h2 {
+    @apply font-outfit text-2xl md:text-3xl lg:text-4xl font-medium tracking-tight;
+    letter-spacing: -0.015em;
+  }
+  
+  h3 {
+    @apply font-outfit text-xl md:text-2xl font-medium;
+    letter-spacing: -0.01em;
+  }
+  
+  h4 {
+    @apply font-outfit text-lg md:text-xl font-medium;
+  }
+  
+  h5 {
+    @apply font-outfit text-base md:text-lg font-medium;
+  }
+  
+  h6 {
+    @apply font-outfit text-sm md:text-base font-medium;
+  }
+  
+  p {
+    @apply font-jakarta text-base leading-relaxed;
+  }
+  
+  span, a, button, label, li {
+    @apply font-jakarta text-base;
+  }
+}
+
+@layer components {
+  /* ===== EDITORIAL TYPOGRAPHY SYSTEM ===== */
+  
+  /* Section Headers - Calm, not loud */
+  .section-header {
+    @apply font-outfit text-2xl md:text-3xl lg:text-4xl font-medium tracking-tight;
+    letter-spacing: -0.02em;
+  }
+  
+  /* Section Sub-headers */
+  .section-subheader {
+    @apply font-jakarta text-base md:text-lg text-muted-foreground font-normal leading-relaxed;
+  }
+  
+  /* Content Titles */
+  .content-title {
+    @apply font-outfit text-xl md:text-2xl font-medium tracking-tight;
+    letter-spacing: -0.01em;
+  }
+  
+  /* Content Text */
+  .content-text {
+    @apply font-jakarta text-base leading-relaxed text-foreground;
+  }
+  
+  /* Card Titles */
+  .card-title {
+    @apply font-outfit text-base md:text-lg font-medium tracking-tight;
+  }
+  
+  /* Card Text */
+  .card-text {
+    @apply font-jakarta text-sm text-muted-foreground leading-relaxed;
+  }
+  
+  /* Small Labels */
+  .label-text {
+    @apply font-jakarta text-xs font-medium uppercase tracking-wide text-muted-foreground;
+  }
+  
+  /* Button Text */
+  .button-text {
+    @apply font-jakarta text-sm font-medium;
+  }
+
+  /* ===== END TYPOGRAPHY SYSTEM ===== */
+  
+  /* Professional Medical Effects */
+  .animate-fade-in {
+    animation: fadeIn 0.6s ease-out forwards;
+  }
+  
+  .animate-slide-up {
+    animation: slideUp 0.8s ease-out forwards;
+  }
+  
+  .animate-scale-in {
+    animation: scaleIn 0.4s ease-out forwards;
+  }
+  
+  .hover-lift {
+    @apply transition-all duration-300 ease-out;
+  }
+  
+  .hover-lift:hover {
+    @apply transform -translate-y-2;
+    box-shadow: var(--shadow-primary);
+  }
+  
+  .hover-scale {
+    @apply transition-transform duration-300 ease-out;
+  }
+  
+  /* Hide scrollbar for Chrome, Safari and Opera */
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Hide scrollbar for IE, Edge and Firefox */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .hover-scale:hover {
+    @apply scale-105;
+  }
+  
+  .glass-effect {
+    @apply bg-white/10 backdrop-blur-lg border border-white/20;
+  }
+  
+  /* Soft Medical Glass Effects */
+  .glass-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(64, 153, 191, 0.1);
+    box-shadow: 0 4px 24px rgba(64, 153, 191, 0.08);
+  }
+
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(64, 153, 191, 0.08);
+    box-shadow: 0 2px 16px rgba(64, 153, 191, 0.06);
+  }
+
+  .glass-header {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-bottom: 1px solid rgba(64, 153, 191, 0.08);
+    box-shadow: 0 2px 16px rgba(64, 153, 191, 0.06);
+  }
+  
+  /* Professional Gradients */
+  .gradient-primary-subtle {
+    background: var(--gradient-hero);
+  }
+  
+  .gradient-mesh {
+    background: var(--gradient-mesh);
+  }
+  
+  /* Subtle shimmer */
+  @keyframes shimmer {
+    0% {
+      background-position: -1000px 0;
+    }
+    100% {
+      background-position: 1000px 0;
+    }
+  }
+  
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      rgba(64, 153, 191, 0) 0%,
+      rgba(64, 153, 191, 0.2) 50%,
+      rgba(64, 153, 191, 0) 100%
+    );
+    background-size: 1000px 100%;
+    animation: shimmer 3s infinite;
+  }
+  
+  .medical-gradient {
+    background: var(--gradient-primary);
+  }
+  
+  .hero-text-glow {
+    text-shadow: 0 0 24px rgba(64, 153, 191, 0.25);
+  }
+  
+  .floating-animation {
+    animation: float 3s ease-in-out infinite;
+  }
+  
+  .pulse-glow {
+    animation: pulseGlow 2s ease-in-out infinite alternate;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  
+  .bg-grid-pattern {
+    background-image: 
+      linear-gradient(rgba(64, 153, 191, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(64, 153, 191, 0.03) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Custom scrollbar styling for category modal */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 10px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: hsl(var(--primary) / 0.3);
+    border-radius: 10px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--primary) / 0.5);
+  }
+
+  /* 3D Card Flip Effects */
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+
+  .transform-style-3d {
+    transform-style: preserve-3d;
+  }
+
+  .backface-hidden {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .rotate-y-180 {
+    transform: rotateY(180deg);
+  }
+
+  .group:hover .group-hover\:rotate-y-180 {
+    transform: rotateY(180deg);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes pulseGlow {
+  0% {
+    box-shadow: 0 0 16px rgba(64, 153, 191, 0.15);
+  }
+  100% {
+    box-shadow: 0 0 24px rgba(64, 153, 191, 0.25);
+  }
+}
+
+/* Creative Yoga Studio Animations */
+@keyframes slow-zoom {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes float-delayed {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  33% {
+    transform: translateY(-8px) rotate(2deg);
+  }
+  66% {
+    transform: translateY(-12px) rotate(-1deg);
+  }
+}
+
+@keyframes fade-in-up {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in-up-delayed {
+  0% {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Utility classes for creative animations */
+.animate-slow-zoom {
+  animation: slow-zoom 20s ease-in-out infinite alternate;
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: float-delayed 8s ease-in-out infinite;
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.8s ease-out;
+}
+
+.animate-fade-in-up-delayed {
+  animation: fade-in-up-delayed 1s ease-out 0.3s both;
+}
+
+.animate-spin-slow {
+  animation: spin-slow 20s linear infinite;
+}
+
+/* Hide scrollbar for horizontal scroll */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+/* Public mini sites have their own helper, so the site-wide chat bubble is hidden there. */
+body[data-hide-chat] .global-ai-chat {
+  display: none;
+}
+
+/* Partner dashboard pages: text without its own size class takes the size of
+   the section it sits in, instead of the site-wide 16px default. */
+@layer base {
+  :where(.partner-ui) p {
+    font-size: inherit;
+  }
+  :where(.partner-ui) span,
+  :where(.partner-ui) a,
+  :where(.partner-ui) button,
+  :where(.partner-ui) label,
+  :where(.partner-ui) li {
+    font-size: inherit;
+    line-height: inherit;
+  }
+}
+
+/* Printing a brochure from the Campaigns page: show only the brochure. */
+@media print {
+  body.printing-brochure * {
+    visibility: hidden;
+  }
+  body.printing-brochure .brochure-print,
+  body.printing-brochure .brochure-print * {
+    visibility: visible;
+  }
+  body.printing-brochure .brochure-print {
+    position: fixed;
+    inset: 0;
+    max-width: none;
+    border: 0;
+    border-radius: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

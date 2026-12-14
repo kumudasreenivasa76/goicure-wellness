@@ -1,0 +1,19 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Minimal SAM template for Wellspring lambdas
+Transform: AWS::Serverless-2016-10-31
+Globals:
+  Function:
+    Runtime: python3.11
+    Timeout: 10
+Resources:
+  EmailFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: lambda/email_handler.handler
+      CodeUri: ./lambda
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /lambda/email
+            Method: post

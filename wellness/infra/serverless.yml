@@ -1,0 +1,37 @@
+service: wellspring-backend
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: python3.11
+  region: ${env:AWS_REGION, 'us-east-1'}
+  environment:
+    AWS_REGION: ${env:AWS_REGION, 'us-east-1'}
+    AWS_S3_BUCKET: ${env:AWS_S3_BUCKET}
+    SES_FROM_EMAIL: ${env:SES_FROM_EMAIL}
+    FIREHOSE_STREAM: ${env:FIREHOSE_STREAM, 'wellspring-analytics-dev'}
+
+functions:
+  email:
+    handler: lambda/email_handler.handler
+    events:
+      - httpApi:
+          path: /lambda/email
+          method: post
+
+  presign:
+    handler: lambda/presign_upload.handler
+    events:
+      - httpApi:
+          path: /lambda/presign-upload
+          method: post
+
+  webhook:
+    handler: lambda/webhook_handler.handler
+    events:
+      - httpApi:
+          path: /lambda/webhook
+          method: post
+
+plugins:
+  - serverless-python-requirements

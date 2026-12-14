@@ -1,0 +1,17 @@
+## Public Endpoints
+- `POST /auth/register` – register patient
+- `POST /auth/login` – login, returns JWT
+- `GET /healthz` – health
+
+## Protected Endpoints
+- `GET /users/me`
+- `GET /programs` – list programs
+- `POST /programs` – (provider/admin) create program
+- `POST /programs/sessions` – (provider/admin) create session
+- `POST /applications` – submit onboarding application
+- `POST /applications/fields` – (provider/admin) create custom field
+
+## Lambda Utilities
+- `POST /lambda/email` – send email via SES
+- `POST /lambda/presign-upload` – get presigned S3 upload
+- `POST /lambda/webhook` – generic webhook sink

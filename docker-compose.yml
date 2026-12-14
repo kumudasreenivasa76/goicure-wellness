@@ -1,0 +1,120 @@
+# GoiRetreat Docker Compose Setup
+# Production-ready deployment configuration
+
+version: '3.8'
+
+services:
+  # FastAPI Backend Service
+  api:
+    build:
+      context: ./wellness
+      dockerfile: Dockerfile
+    container_name: goiretreat-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - SECRET_KEY=${SECRET_KEY}
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_KEY=${SUPABASE_KEY}
+      - SUPABASE_SERVICE_KEY=${SUPABASE_SERVICE_KEY}
+      - REDIS_URL=redis://redis:6379/0
+      - ENVIRONMENT=production
+      - LOG_LEVEL=info
+    depends_on:
+      - redis
+    networks:
+      - goiretreat-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    volumes:
+      - api-logs:/app/logs
+
+  # Redis for caching and sessions
+  redis:
+    image: redis:7-alpine
+    container_name: goiretreat-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    networks:
+      - goiretreat-network
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+
+  # Nginx reverse proxy
+  nginx:
+    image: nginx:alpine
+    container_name: goiretreat-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - nginx-logs:/var/log/nginx
+    depends_on:
+      - api
+    networks:
+      - goiretreat-network
+
+  # Celery worker for background tasks
+  celery-worker:
+    build:
+      context: ./wellness
+      dockerfile: Dockerfile
+    container_name: goiretreat-celery-worker
+    restart: unless-stopped
+    command: celery -A app.celery_app worker --loglevel=info
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - SECRET_KEY=${SECRET_KEY}
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_KEY=${SUPABASE_KEY}
+      - REDIS_URL=redis://redis:6379/0
+      - ENVIRONMENT=production
+    depends_on:
+      - redis
+      - api
+    networks:
+      - goiretreat-network
+    volumes:
+      - celery-logs:/app/logs
+
+  # Celery beat for scheduled tasks
+  celery-beat:
+    build:
+      context: ./wellness
+      dockerfile: Dockerfile
+    container_name: goiretreat-celery-beat
+    restart: unless-stopped
+    command: celery -A app.celery_app beat --loglevel=info
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - SECRET_KEY=${SECRET_KEY}
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_KEY=${SUPABASE_KEY}
+      - REDIS_URL=redis://redis:6379/0
+      - ENVIRONMENT=production
+    depends_on:
+      - redis
+      - celery-worker
+    networks:
+      - goiretreat-network
+
+networks:
+  goiretreat-network:
+    driver: bridge
+
+volumes:
+  redis-data:
+  api-logs:
+  nginx-logs:
+  celery-logs:
